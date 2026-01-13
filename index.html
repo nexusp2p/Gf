@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beacon Pro | Secure IMEI Fintech</title>
+    <script src="https://js.paystack.co/v1/inline.js"></script>
+    <style>
+        :root { --primary: #00f2ff; --accent: #7000ff; --dark: #080808; --card: #151515; }
+        body { background: var(--dark); color: #e0e0e0; font-family: 'Inter', sans-serif; margin: 0; }
+        nav { display: flex; justify-content: space-between; padding: 15px 5%; background: #111; border-bottom: 1px solid #222; position: sticky; top: 0; z-index: 100; }
+        .logo { font-weight: 800; font-size: 1.3rem; color: var(--primary); }
+        .container { max-width: 400px; margin: 40px auto; padding: 0 20px; }
+        .glass-card { background: var(--card); border: 1px solid #222; padding: 25px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .input-group { position: relative; margin-bottom: 12px; }
+        input { width: 100%; padding: 14px; background: #000; border: 1px solid #333; color: #fff; border-radius: 12px; box-sizing: border-box; }
+        .eye { position: absolute; right: 15px; top: 14px; cursor: pointer; opacity: 0.5; }
+        button { width: 100%; padding: 15px; border-radius: 12px; border: none; font-weight: bold; cursor: pointer; margin-top: 10px; font-size: 1rem; }
+        .btn-main { background: linear-gradient(135deg, var(--primary), var(--accent)); color: #000; }
+        .btn-ghost { background: transparent; color: var(--primary); border: 1px solid var(--primary); }
+        .footer-links { margin-top: 30px; display: flex; justify-content: center; gap: 12px; font-size: 0.8rem; color: #555; }
+        .footer-links span { cursor: pointer; }
+        .modal { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.95); z-index:999; padding:40px 20px; box-sizing:border-box; }
+        .modal-content { background:var(--card); max-width:500px; margin:auto; padding:25px; border-radius:20px; border:1px solid #333; position:relative; }
+        .hidden { display: none; }
+        .bal-pill { background: #000; border: 1px solid var(--primary); padding: 4px 12px; border-radius: 15px; color: var(--primary); font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">BEACON PRO</div>
+        <div id="navRight" class="hidden"><span class="bal-pill">₦<span id="uBal">0</span></span></div>
+    </nav>
+
+    <div class="container">
+        <div id="v-login" class="glass-card">
+            <h2>Secure Login</h2>
+            <input type="email" id="lEmail" placeholder="Email Address">
+            <div class="input-group">
+                <input type="password" id="lPass" placeholder="Password">
+                <span class="eye" onclick="togglePass('lPass')">👁️</span>
+            </div>
+            <button class="btn-main" onclick="handleLogin()">LOG IN</button>
+            <button class="btn-ghost" onclick="show('v-signup')">CREATE ACCOUNT</button>
+            <p style="text-align:center; font-size:0.8rem; cursor:pointer; color:#666" onclick="show('v-forgot')">Forgot Password?</p>
+        </div>
+
+        <div id="v-signup" class="glass-card hidden">
+            <h2>New Account</h2>
+            <input type="email" id="sEmail" placeholder="Email Address">
+            <div class="input-group">
+                <input type="password" id="sPass" placeholder="Create Password">
+                <span class="eye" onclick="togglePass('sPass')">👁️</span>
+            </div>
+            <input type="text" id="sQuest" placeholder="Security Question (e.g. Pet Name)">
+            <input type="text" id="sAns" placeholder="Your Answer">
+            <button class="btn-main" onclick="handleSignup()">SIGN UP</button>
+            <button class="btn-ghost" onclick="show('v-login')">BACK</button>
+        </div>
+
+        <div id="v-forgot" class="glass-card hidden">
+            <h2>Recover Key</h2>
+            <input type="email" id="fEmail" placeholder="Email">
+            <input type="text" id="fAns" placeholder="Security Answer">
+            <button class="btn-main" onclick="handleForgot()">SHOW PASSWORD</button>
+            <p id="fResult" style="color:var(--primary); text-align:center; margin-top:15px; font-weight:bold;"></p>
+            <button class="btn-ghost" onclick="show('v-login')">BACK</button>
+        </div>
+
+        <div id="v-dash" class="glass-card hidden">
+            <h2>Network Services</h2>
+            <button onclick="openTopUp()" style="background:#fff; color:#000">FUND WALLET</button>
+            <hr style="border:0.5px solid #222; margin:20px 0;">
+            <p style="font-size:0.8rem; color:#888">Search Fee: ₦<span id="sFee">--</span></p>
+            <input type="text" id="tImei" placeholder="15-Digit IMEI">
+            <button class="btn-main" onclick="handleTrace()">TRACE DEVICE</button>
+        </div>
+
+        <div id="v-admin" class="glass-card hidden">
+            <h2 style="color:var(--primary)">COMMAND CENTER</h2>
+            <input type="number" id="admReport" placeholder="New Report Fee">
+            <input type="number" id="admSearch" placeholder="New Search Fee">
+            <button class="btn-main" onclick="updateFees()">SYNC GLOBAL FEES</button>
+            <button class="btn-ghost" onclick="location.reload()">LOGOUT</button>
+        </div>
+
+        <div class="footer-links">
+            <span onclick="openM('m-about')">About Us</span>
+            <span onclick="openM('m-tos')">Terms</span>
+            <span onclick="openM('m-privacy')">Privacy</span>
+        </div>
+    </div>
+
+    <div id="m-about" class="modal"><div class="modal-content"><h3>About</h3><p>Beacon Pro is an elite IMEI forensic network. We provide decentralized tracking solutions via a secure wallet-based ecosystem.</p><button class="btn-ghost" onclick="closeM()">Close</button></div></div>
+    <div id="m-tos" class="modal"><div class="modal-content"><h3>Terms</h3><p>Wallet deposits are final. Tracking success depends on device network status and GPS permissions.</p><button class="btn-ghost" onclick="closeM()">Close</button></div></div>
+    <div id="m-privacy" class="modal"><div class="modal-content"><h3>Privacy</h3><p>We use SSL encryption. Your data is encrypted and never shared. We only log location during active trace requests.</p><button class="btn-ghost" onclick="closeM()">Close</button></div></div>
+
+    <script>
+        const API = "https://script.google.com/macros/s/AKfycbxpZ9N3Hy8I-Wg18C27-CSCKrzowOmBVh3cxUoeK6usTCQVK110WMuUma4Eh0vZjHrYkA/exec";
+        const PAYSTACK_PUB_KEY = "YOUR_PAYSTACK_PUBLIC_KEY"; // PUBLIC KEY IS OK ON FRONTEND
+        let user = null;
+
+        function show(id) {
+            ['v-login', 'v-signup', 'v-dash', 'v-admin', 'v-forgot'].forEach(v => document.getElementById(v).classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        function togglePass(id) { const x = document.getElementById(id); x.type = x.type === "password" ? "text" : "password"; }
+        function openM(id) { document.getElementById(id).style.display = 'block'; }
+        function closeM() { document.querySelectorAll('.modal').forEach(m => m.style.display = 'none'); }
+
+        async function handleLogin() {
+            const email = document.getElementById('lEmail').value;
+            const pass = document.getElementById('lPass').value;
+            const r = await fetch(API, {method:'POST', body: JSON.stringify({action:"login", email, password:pass})});
+            const d = await r.json();
+            if(d.res === "OK") {
+                user = d.email;
+                if(d.role === "ADMIN") show('v-admin');
+                else { show('v-dash'); loadData(); }
+            } else alert(d.res);
+        }
+
+        async function handleSignup() {
+            const body = { action: "signup", email: document.getElementById('sEmail').value, password: document.getElementById('sPass').value, question: document.getElementById('sQuest').value, answer: document.getElementById('sAns').value };
+            const r = await fetch(API, {method:'POST', body: JSON.stringify(body)});
+            const d = await r.json();
+            if(d.res === "Success") { alert("Account Created! Login now."); show('v-login'); } else alert(d.res);
+        }
+
+        async function loadData() {
+            const r = await fetch(`${API}?action=get_data&email=${user}`);
+            const d = await r.json();
+            document.getElementById('navRight').classList.remove('hidden');
+            document.getElementById('uBal').innerText = d.balance;
+            document.getElementById('sFee').innerText = d.searchFee;
+        }
+
+        async function openTopUp() {
+            const amount = prompt("Enter Amount to Fund (Naira):", "2000");
+            if(!amount) return;
+            
+            let handler = PaystackPop.setup({
+                key: PAYSTACK_PUB_KEY,
+                email: user,
+                amount: amount * 100, // Amount in kobo
+                callback: async function(response){
+                    // VERIFY ON BACKEND
+                    const r = await fetch(API, {method:'POST', body: JSON.stringify({action:"verify_payment", email: user, reference: response.reference})});
+                    const d = await r.json();
+                    alert(d.res);
+                    loadData();
+                }
+            });
+            handler.openIframe();
+        }
+
+        async function handleForgot() {
+            const r = await fetch(`${API}?action=forgot&email=${document.getElementById('fEmail').value}&answer=${document.getElementById('fAns').value}`);
+            const d = await r.json();
+            document.getElementById('fResult').innerText = d.res === "OK" ? "Your Password: " + d.pass : d.res;
+        }
+
+        async function updateFees() {
+            const body = { action: "update_fees", report: document.getElementById('admReport').value, search: document.getElementById('admSearch').value };
+            await fetch(API, {method:'POST', body:JSON.stringify(body)});
+            alert("Fees Updated Globally.");
+        }
+    </script>
+</body>
+</html>
